@@ -1,0 +1,11 @@
+{
+  "name": "rob-packet-studio-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/model.test.mjs tests/live-client.test.mjs tests/restart-menu.test.mjs tests/typed-fields.test.mjs tests/catalog-workbench.test.mjs tests/catalog-integration.test.mjs",
+    "check": "node --check web/app.js && node --check web/model.mjs && node --check web/live-client.mjs && node --check web/typed-fields.mjs && node --check web/catalog-workbench.mjs",
+    "catalog:build": "python -B catalog_view_data.py"
+  }
+}

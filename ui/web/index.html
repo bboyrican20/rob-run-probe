@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Current packet capture stream, semantic command inspection, and explicit privileged held-request bridge controls.">
+  <title>Packet Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./live.css">
+  <link rel="stylesheet" href="./restart.css">
+  <link rel="stylesheet" href="./catalog-workbench.css">
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./catalog-workbench.mjs"></script>
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-packets" viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 5 8 4 8-4M4 17l8 4 8-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="m9 3 6 0-1 6 4 4v2H6v-2l4-4-1-6Zm3 12v6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M4 14v6h16v-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 3h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="i-density" viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h14M5 20h14"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6"/></symbol>
+</defs></svg>
+<a class="skip-link" href="#search-input">Skip to packet search</a>
+<div class="studio">
+  <nav class="rail" aria-label="Workspace navigation">
+    <div class="app-mark" title="Packet Studio"><svg class="icon"><use href="#i-packets"/></svg></div>
+    <button id="nav-workbench" class="rail-button active" aria-label="Packet workbench" aria-current="page" title="Packet workbench"><svg class="icon"><use href="#i-grid"/></svg><span class="rail-tooltip">Workbench</span></button>
+    <button id="nav-held" class="rail-button" aria-label="Show held packets" title="Show held packets"><svg class="icon"><use href="#i-pin"/></svg><span id="rail-held-count" class="rail-count" hidden>0</span><span class="rail-tooltip">Held packets</span></button>
+    <button id="nav-session" class="rail-button" aria-label="Recorded session details" title="Recorded session details"><svg class="icon"><use href="#i-file"/></svg><span class="rail-tooltip">Recording</span></button>
+    <div class="rail-spacer"></div>
+    <button id="nav-settings" class="rail-button" aria-label="Appearance and settings" title="Appearance and settings"><svg class="icon"><use href="#i-settings"/></svg><span class="rail-tooltip">Settings</span></button>
+    <button id="nav-help" class="rail-button" aria-label="Keyboard shortcuts and help" title="Keyboard shortcuts and help"><svg class="icon"><use href="#i-help"/></svg><span class="rail-tooltip">Shortcuts</span></button>
+    <div class="rail-version">PS</div>
+  </nav>
+  <header class="topbar">
+    <button id="sidebar-toggle" class="icon-button" aria-label="Toggle session sidebar" title="Toggle session sidebar"><svg class="icon"><use href="#i-sidebar"/></svg></button>
+    <h1>Packet Studio</h1><span class="breadcrumb-divider">/</span><span class="workspace-name">ROB RUN</span>
+    <span id="capture-badge" class="recorded-badge">LIVE · WAITING</span>
+    <span class="topbar-spacer"></span>
+    <button id="theme-toggle" class="icon-button" aria-label="Switch to slate theme" title="Switch theme"><svg class="icon"><use href="#i-theme"/></svg></button>
+    <button id="density-toggle" class="icon-button" aria-label="Use compact rows" title="Toggle row density"><svg class="icon"><use href="#i-density"/></svg></button>
+    <label class="select-wrap"><span class="sr-only">Packet source</span><select id="source-select"><option value="live">Live · current capture</option><option value="history">Recorded history · not live</option><option value="local" disabled>Imported local file</option></select></label>
+    <button id="import-button" class="button subtle"><svg class="icon"><use href="#i-upload"/></svg><span>Import JSONL</span></button>
+    <button id="catalog-open" class="button subtle" type="button" title="Browse every source class, save typed edits, and explicitly arm all saved editable commands at once on the live bridge. Nothing is armed by opening or saving.">Catalog</button>
+    <input id="file-input" type="file" accept=".jsonl,.ndjson,application/x-ndjson,application/json" hidden>
+    <details id="restart-menu" class="restart-menu">
+      <summary id="restart-menu-button" class="button subtle" title="Choose a fixed restart operation"><svg class="icon"><use href="#i-reset"/></svg>Restart <span aria-hidden="true">▾</span></summary>
+      <div class="restart-options" aria-label="Restart options">
+        <button id="restart-button" class="button subtle" type="button" title="Restart only the unprivileged UI backend and this page. Native bridge and capture continue untouched.">Restart Packet Studio</button>
+        <button id="restart-bridge-button" class="button subtle" type="button" title="Request ordinary Windows UAC to gracefully restart only this project's Native bridge. Pending manual holds are refused; game and capture are untouched. No auto-arm.">Restart Bridge</button>
+      </div>
+    </details>
+  </header>
+  <aside class="sidebar" id="session-sidebar" aria-label="Recorded session and message categories">
+    <div class="sidebar-section-label">WORKSPACE <span>LOCAL</span></div>
+    <button id="session-card" class="session-card" title="View capture provenance">
+      <span class="session-glyph"><svg class="icon"><use href="#i-file"/></svg></span>
+      <span><strong id="session-short-title">ROB · recorded run</strong><small id="session-date">Loading recording…</small></span>
+      <svg class="icon small"><use href="#i-chevron"/></svg>
+    </button>
+    <div class="sidebar-rule"></div>
+    <div class="sidebar-section-label">PACKET VIEWS</div>
+    <div class="category-list" id="category-list">
+      <button class="category active" data-preset="all"><span>All UDP</span><span data-count="all">—</span></button>
+      <button class="category" data-preset="laundering"><span>Laundering</span><span data-count="laundering">—</span></button>
+      <button class="category" data-preset="named"><span>Named messages</span><span data-count="named">—</span></button>
+      <button class="category" data-preset="control"><span>Transport control</span><span data-count="control">—</span></button>
+    </div>
+    <div class="sidebar-section-label messages-label">MESSAGE NAMES</div>
+    <div id="message-list" class="message-list"><span class="sidebar-empty">Reading local capture…</span></div>
+    <div class="sidebar-bottom">
+      <span class="eyebrow">SOURCE OF TRUTH</span>
+      <p>Actual captured bytes.<br>Unknown fields stay unknown.</p>
+      <button id="capabilities-button" class="connection-link"><span class="status-dot neutral"></span>Live backend disconnected<svg class="icon small"><use href="#i-chevron"/></svg></button>
+    </div>
+  </aside>
+  <main class="main">
+    <div id="preview-notice" data-testid="preview-notice" class="preview-notice"><svg class="icon small"><use href="#i-lock"/></svg><strong id="notice-mode">LIVE SOURCE</strong><span id="notice-text">Waiting for the parent's current capture. Recorded history is never replayed as live.</span><button id="preview-info" title="View capture and bridge capabilities">What is connected?<svg class="icon small"><use href="#i-chevron"/></svg></button></div>
+    <details id="live-bridge" class="live-bridge" open>
+      <summary>LIVE REQUEST BRIDGE <span id="bridge-mode">unavailable</span></summary>
+      <section id="autoedit-panel" class="autoedit-panel" aria-label="Automatic edit on actual arrival">
+        <h4>AUTO-EDIT ON ARRIVAL · IMMEDIATE FORWARD</h4>
+        <p class="application-note">Off until you choose field overrides and explicitly arm. Native parses each new genuine request, edits it and immediately forwards; no human approval hold, extra RPC or recorded-packet replay.</p>
+        <div id="autoedit-form"></div><p id="autoedit-reason" class="application-note" role="status"></p>
+        <p id="autoedit-active" class="application-note" role="status">Auto-edit is not armed by this page.</p>
+        <div id="autoedit-config-preview" class="autoedit-config-preview" aria-label="Configuration example preview"></div>
+        <div id="autoedit-actual-preview" class="autoedit-actual-preview" aria-label="Latest actual on-arrival edit"></div>
+        <p id="autoedit-outcome" class="application-note" role="status"></p>
+      </section>
+      <div class="bridge-toolbar"><label>Manual hold (separate) <select id="bridge-command"><option value="laundering_put">laundering_put</option><option value="laundering_take_dirty">laundering_take_dirty</option></select></label><button id="bridge-arm" class="button subtle" disabled>Arm manual hold</button><button id="bridge-disarm" class="button subtle" disabled title="Stop future auto-edits/holds; already sent cached retries are not reverted">Disarm</button><span id="bridge-reason" role="status">Parent bridge not connected. Nothing is armed by this page.</span></div><p class="application-note">Disarm stops future auto-edits; it does not revert already-sent cached retries. Existing manual holds remain separate.</p>
+      <div id="bridge-held" class="bridge-held"></div><div id="bridge-receipt" class="bridge-receipt" role="status"></div>
+    </details>
+    <section class="workbench-heading"><div><span class="eyebrow">COMMAND / INSPECT</span><h2>Packet workbench<span id="total-count" class="heading-count">—</span></h2></div><div class="heading-context"><span class="status-dot neutral"></span><span id="recording-context">Opening recording</span><button id="shortcuts-button" class="shortcut-trigger" title="Keyboard shortcuts">⌨ <span>Shortcuts</span><kbd>?</kbd></button></div></section>
+    <section class="filterbar" aria-label="Packet filters">
+      <label class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="search-input" data-testid="search-input" type="search" placeholder="Search name, ID, endpoint…" aria-label="Search recorded packets" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+      <label class="select-wrap"><span class="sr-only">Packet preset</span><select id="preset-select" data-testid="preset-select"><option value="all">All UDP</option><option value="laundering">Laundering</option><option value="named">Named messages</option><option value="control">Transport control</option></select></label>
+      <label class="select-wrap message-filter"><span class="sr-only">Message name</span><select id="message-select" data-testid="message-select"><option value="all">Any message name</option></select></label>
+      <label class="select-wrap"><span class="sr-only">Packet direction</span><select id="direction-select" data-testid="direction-select"><option value="all">Both directions</option><option value="out">↑ Outbound</option><option value="in">↓ Inbound</option></select></label>
+      <button id="hold-matching" class="button toggle-button" role="switch" aria-checked="false" title="Hold matching recorded packets locally (up to 100). No live interception."><span class="toggle-track"><span></span></span><span>Hold matching</span></button>
+    </section>
+    <div class="workbench" id="workbench">
+      <section class="packet-pane" aria-label="Packet stream">
+        <div class="list-meta"><span><strong id="filtered-count">—</strong><span id="filter-caption">packets in recording</span><span id="held-filter-badge" class="small-badge" hidden>Held only</span></span><button id="clear-filters" class="text-button" hidden>Clear filters</button><span class="list-hint">J / K to navigate</span><button id="mobile-inspector-button" class="text-button mobile-only">Inspect selection →</button></div>
+        <div id="packet-table" data-testid="packet-table" class="packet-table" role="grid" aria-label="Recorded UDP packets" aria-colcount="8" tabindex="0">
+          <div class="table-header packet-columns" role="row"><span role="columnheader">ID</span><span role="columnheader">TIME · UTC</span><span role="columnheader">DIR</span><span role="columnheader">MESSAGE / COMMAND</span><span role="columnheader">CH</span><span role="columnheader">SEQ</span><span role="columnheader">BYTES</span><span role="columnheader">STATE</span></div>
+          <div id="packet-scroll" class="packet-scroll"><div id="virtual-spacer" class="virtual-spacer"><div id="packet-rows" role="rowgroup" class="packet-rows"></div></div></div>
+          <div id="table-empty" class="table-empty" role="status"><span class="loading-line"></span><h3>Opening the recording</h3><p>Reading real captured UDP packets from the local preview server.</p></div>
+        </div>
+        <div class="packet-footer"><span id="selection-caption">No packet selected</span><span><span class="mini-key">H</span> Hold <span class="mini-key">E</span> Edit</span></div>
+      </section>
+      <section class="inspector" id="inspector" aria-label="Packet inspector">
+        <header class="inspector-header"><div class="inspector-overline"><button id="back-to-packets" class="text-button mobile-only">← Packets</button><span id="inspector-title" data-testid="inspector-title">PACKET INSPECTOR</span><span id="draft-badge" class="small-badge" hidden>LOCAL DRAFT</span><span class="inspector-tools"><button id="copy-hex" class="icon-button" aria-label="Copy selected payload hex" title="Copy payload hex" disabled><svg class="icon small"><use href="#i-copy"/></svg></button><button id="hold-selected" class="icon-button" aria-label="Hold selected packet" title="Hold selected packet · H" aria-pressed="false" disabled><svg class="icon"><use href="#i-pin"/></svg></button></span></div><h3 id="inspector-label">Select a packet</h3><div id="inspector-subtitle" class="inspector-subtitle">Recorded bytes. Local changes only.</div></header>
+        <div id="inspector-tabs" data-testid="inspector-tabs" class="inspector-tabs" role="tablist" aria-label="Inspector views"><button id="tab-parsed" role="tab" aria-selected="true" aria-controls="panel-parsed" data-tab="parsed">Parsed</button><button id="tab-hex" role="tab" aria-selected="false" aria-controls="panel-hex" data-tab="hex" tabindex="-1">Hex<span class="tab-meta" id="hex-byte-count"></span></button><button id="tab-diff" role="tab" aria-selected="false" aria-controls="panel-diff" data-tab="diff" tabindex="-1">Diff<span class="diff-count" id="diff-count" hidden>0</span></button></div>
+        <div id="inspector-content" class="inspector-content"><div id="inspector-loading" class="inspector-placeholder">Choose a packet to inspect its recorded structure.</div><div id="panel-parsed" role="tabpanel" aria-labelledby="tab-parsed"></div><div id="panel-hex" role="tabpanel" aria-labelledby="tab-hex" hidden></div><div id="panel-diff" role="tabpanel" aria-labelledby="tab-diff" hidden></div></div>
+        <section class="draft-editor" id="draft-editor" aria-label="Local draft editor">
+          <div class="section-heading"><h4>LOCAL DRAFT</h4><span class="quiet-label">Browser memory only</span><button id="edit-focus" class="text-button" title="Focus editor · E">Edit <kbd>E</kbd></button></div>
+          <div class="editor-target-row"><label class="sr-only" for="edit-target">Edit target</label><select id="edit-target" data-testid="edit-target" disabled><option value="payload">UDP payload hex</option><option value="sequence">ENet reliable sequence</option><option value="appCounter">Observed app counter</option><option value="sentTime">Sent time</option></select><select id="command-select" aria-label="ENet command to edit" hidden></select></div>
+          <label id="editor-label" class="sr-only" for="payload-editor">UDP payload hex · local draft only</label><textarea id="payload-editor" data-testid="payload-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="editor-validation editor-safety" placeholder="Select a recorded packet to create a local draft." disabled></textarea>
+          <div id="editor-validation" class="editor-validation" role="status">No recorded packet selected.</div>
+          <div class="editor-actions"><button id="reset-original" class="button subtle" disabled><svg class="icon small"><use href="#i-reset"/></svg>Reset original</button><button id="queue-save" data-testid="queue-save" class="button primary" disabled><svg class="icon small"><use href="#i-pin"/></svg>Save to held queue</button></div>
+          <p id="editor-safety" class="editor-safety">Checksum unverified · sequence upkeep not connected.</p>
+        </section>
+      </section>
+    </div>
+    <section class="held-queue" id="held-queue" aria-label="Held preview queue">
+      <header class="queue-header"><svg class="icon"><use href="#i-pin"/></svg><h3>Held preview queue</h3><span id="queue-count" class="queue-count">0</span><span class="queue-local-label">LOCAL ONLY</span><div class="queue-spacer"></div><button id="preview-history" class="text-button"><svg class="icon small"><use href="#i-clock"/></svg>Preview log<span id="event-count" class="event-count" hidden>0</span></button><button id="queue-clear" class="text-button" disabled>Clear queue</button><button id="queue-play" data-testid="queue-play" class="button primary play-button" title="Validate held local drafts and log a preview. Never sends traffic. · Ctrl+Enter" disabled><svg class="icon small"><use href="#i-play"/></svg>Play <span class="preview-pill">PREVIEW</span><kbd>Ctrl ↵</kbd></button></header>
+      <div id="queue-list" data-testid="queue-list" class="queue-list" aria-label="Held local drafts"><div class="queue-empty"><span class="empty-pin"><svg class="icon"><use href="#i-pin"/></svg></span><span>Keep a packet within reach.<small>Select a row and press <kbd>H</kbd>, or edit a draft and save it here.</small></span></div></div>
+      <div class="pipeline" aria-label="Preview validation pipeline"><span id="pipeline-parsed" class="pipeline-step"><span class="pipeline-dot"></span>Parsed</span><span class="pipeline-arrow">→</span><span id="pipeline-draft" class="pipeline-step"><span class="pipeline-dot"></span>Draft valid</span><span class="pipeline-arrow">→</span><span class="pipeline-step pending">Sequence <small>backend pending</small></span><span class="pipeline-arrow">→</span><span class="pipeline-step pending">Checksum <small>backend pending</small></span><span class="pipeline-arrow">→</span><span class="pipeline-step pending">Live send <small>disconnected</small></span><span id="preview-result" class="preview-result" role="status">No preview run yet.</span></div>
+    </section>
+    <footer class="statusbar"><span><span class="status-dot neutral"></span><span id="status-mode">LIVE WAITING</span><span class="statusbar-separator">/</span><span id="status-source">Current capture source only</span></span><span>Checksum unverified<span class="statusbar-separator">·</span><span id="status-memory">Drafts are not persisted</span><button id="status-help" title="Keyboard shortcuts">?</button></span></footer>
+  </main>
+</div>
+<dialog id="studio-dialog" class="studio-dialog" aria-labelledby="dialog-title"><header><div><span id="dialog-eyebrow" class="eyebrow">PACKET STUDIO</span><h2 id="dialog-title">Workspace</h2></div><button id="dialog-close" class="icon-button" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button></header><div id="dialog-body" class="dialog-body"></div><footer><span>Only current genuinely held requests can be forwarded.</span><button id="dialog-done" class="button subtle">Done <kbd>Esc</kbd></button></footer></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><div class="noscript">Packet Studio requires JavaScript to inspect the local recording. No traffic forwarding is available.</div></noscript>
+</body>
+</html>

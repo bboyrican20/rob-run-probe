@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Packet Studio catalog inspection, saved typed JSON drafts, and explicit catalog-wide live arming. Nothing is armed or sent by inspection alone.">
+  <title>Packet Studio · Catalog</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./catalog-workbench.css">
+  <style>
+    .catalog-start {padding:28px;display:flex;flex-direction:column;gap:20px;max-width:760px}
+    .catalog-start h1 {font-size:26px}.catalog-start p {color:var(--muted);line-height:1.8}
+    .catalog-start nav {display:flex;gap:14px;align-items:center}.catalog-start a {color:var(--accent)}
+  </style>
+  <script type="module" src="./catalog-workbench.mjs"></script>
+</head>
+<body>
+  <main class="catalog-start">
+    <span class="eyebrow">PACKET STUDIO / COMMAND INSPECTOR</span>
+    <h1>Message catalog &amp; saved live edits</h1>
+    <p>Inspect the supplied message definitions, schema evidence and unresolved context. Typed drafts are saved only in this browser. Nothing is armed or sent until you explicitly arm the saved edits on the live bridge; only catalog-proven editable fields are eligible, and every other command passes through unchanged.</p>
+    <nav><button id="catalog-open" data-auto-open="true" class="button primary" type="button">Open catalog</button><a href="./">Back to Packet Studio</a></nav>
+  </main>
+  <noscript><p>JavaScript is required for this local catalog. Traffic forwarding is not available on this page.</p></noscript>
+</body>
+</html>

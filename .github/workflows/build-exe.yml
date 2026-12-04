@@ -1,0 +1,108 @@
+name: Build EXE
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'x64'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install psutil pyinstaller
+
+      - name: Verify WinDivert files exist
+        run: |
+          if (!(Test-Path "driver\WinDivert.dll")) {
+            Write-Error "driver\WinDivert.dll not found"
+            exit 1
+          }
+          if (!(Test-Path "driver\WinDivert64.sys")) {
+            Write-Error "driver\WinDivert64.sys not found"
+            exit 1
+          }
+          Write-Host "WinDivert files verified"
+
+      - name: Create default config.json
+        run: |
+          if (!(Test-Path "config.json")) {
+            $defaultPath = "C:\Program Files (x86)\Steam\steamapps\common\Rob Run\ROB RUN.exe"
+            $json = @{ game_exe = $defaultPath } | ConvertTo-Json
+            Set-Content -Path "config.json" -Value $json -Encoding utf8
+            Write-Host "Created default config.json"
+          }
+
+      - name: Build main EXE (live_bridge)
+        run: |
+          pyinstaller build_exe.spec --clean --noconfirm
+
+      - name: Build keeper EXE (bridge_keeper)
+        run: |
+          pyinstaller build_keeper.spec --clean --noconfirm
+
+      - name: Verify EXEs were created
+        run: |
+          $mainExe = "dist\rob-run-probe.exe"
+          $keeperExe = "dist\rob-run-probe-keeper.exe"
+          $allGood = $true
+
+          if (!(Test-Path $mainExe)) {
+            Write-Error "Main EXE not found at $mainExe"
+            $allGood = $false
+          } else {
+            $size = (Get-Item $mainExe).Length
+            Write-Host "Main EXE created: $mainExe ($size bytes)"
+          }
+
+          if (!(Test-Path $keeperExe)) {
+            Write-Error "Keeper EXE not found at $keeperExe"
+            $allGood = $false
+          } else {
+            $size = (Get-Item $keeperExe).Length
+            Write-Host "Keeper EXE created: $keeperExe ($size bytes)"
+          }
+
+          if (-not $allGood) { exit 1 }
+
+      - name: Test main EXE check mode
+        run: |
+          & .\dist\rob-run-probe.exe --check 2>&1 | Select-Object -First 20
+
+      - name: Upload EXEs as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rob-run-probe-exe
+          path: |
+            dist/rob-run-probe.exe
+            dist/rob-run-probe-keeper.exe
+          retention-days: 30
+
+      - name: Create Release Asset
+        if: github.event_name == 'release' && github.event.action == 'published'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/rob-run-probe.exe
+            dist/rob-run-probe-keeper.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
